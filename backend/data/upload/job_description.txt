@@ -1,0 +1,51 @@
+Position: Full-Stack & AI/ML Intern (Entry-Level)
+Location: [Specify Location / Remote]
+Duration: [3–6 months / Specify]
+Stipend: [20,000]
+
+About the Role:
+We are looking for a motivated and curious intern to join our team and gain hands-on experience in building end-to-end web applications and AI/ML solutions. This is an entry-level position ideal for students or recent graduates who want to strengthen their skills in both full-stack development and AI/ML.
+
+Key Responsibilities:
+
+Develop and maintain frontend interfaces using React.js, HTML, CSS, and JavaScript.
+
+Build backend APIs and services using Flask, Node.js, or similar frameworks.
+
+Work with databases (SQL/NoSQL) to store, retrieve, and manage data efficiently.
+
+Assist in building and training AI/ML models for tasks like classification, regression, NLP, or computer vision.
+
+Integrate AI/ML models into web applications.
+
+Collaborate with team members to design, implement, and deploy projects.
+
+Participate in code reviews, testing, and documentation.
+
+Requirements:
+
+Basic knowledge of full-stack web development (frontend + backend).
+
+Familiarity with Python and machine learning frameworks (Scikit-learn, Pandas, NumPy, PyTorch, or TensorFlow).
+
+Understanding of REST APIs, HTTP, and database management.
+
+Problem-solving mindset and willingness to learn new technologies.
+
+Good communication and teamwork skills.
+
+Preferred (Optional):
+
+Prior exposure to deploying ML models in production.
+
+Knowledge of cloud platforms (AWS, GCP, Azure).
+
+Experience with version control systems like Git.
+
+Learning Opportunities:
+
+Gain practical experience in building full-stack applications integrated with AI/ML models.
+
+Work closely with experienced developers and data scientists.
+
+Exposure to modern software development workflows, code optimization, and deployment strategies.
