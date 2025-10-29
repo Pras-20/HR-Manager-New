@@ -2,7 +2,17 @@ from backend.models.candidate_model import Candidate
 from backend.database.db import db
 from flask import jsonify 
 
-def create_candidate(job_id, name, email, resume_path, match_score=None, fit=None, status=None, current_round=None, description=None):
+def create_candidate(job_id, name, email, resume_path, match_score=None, fit=None, 
+                     status=None, current_round=None, description=None, 
+                     interview_questions=None, total_rounds=None):
+    """
+    Create a new candidate with all fields.
+    
+    Args:
+        description: AI-generated candidate description (persists forever)
+        interview_questions: JSON string of questions (persists forever, never regenerated)
+        total_rounds: Total number of interview rounds
+    """
     c = Candidate(
         job_id=job_id,
         name=name,
@@ -12,13 +22,19 @@ def create_candidate(job_id, name, email, resume_path, match_score=None, fit=Non
         fit=fit,
         status=status,
         current_round=current_round,
-        description=description  # Store AI-generated description
+        description=description,
+        interview_questions=interview_questions,
+        total_rounds=total_rounds
     )
     db.session.add(c)
     db.session.commit()
     return c
 
 def update_candidate_status(candidate_id, status, current_round=None):
+    """
+    Update candidate status and optionally current round.
+    Description and questions remain unchanged.
+    """
     c = Candidate.query.get(candidate_id)
     if not c:
         return None
@@ -27,25 +43,6 @@ def update_candidate_status(candidate_id, status, current_round=None):
         c.current_round = current_round
     db.session.commit()
     return c
-
-# def get_candidate(candidate_id):
-#     candidate = Candidate.query.get(candidate_id)
-#     if not candidate:
-#         return jsonify({"error": "Candidate not found"}), 404
-
-#     return jsonify({"candidate": {
-#         "id": candidate.id,
-#         "name": candidate.name,
-#         "email": candidate.email,
-#         "job_id": candidate.job_id,
-#         "status": candidate.status,
-#         "current_round": candidate.current_round,
-#         "match_score": candidate.match_score,
-#         "resume_path": candidate.resume_path,
-#         "description": candidate.description,
-#         "fit": candidate.fit,
-#         "total_rounds": candidate.total_rounds
-#     }}), 200
 
 def get_candidate_obj(candidate_id):
     return Candidate.query.get(candidate_id)

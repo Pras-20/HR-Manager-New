@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify
 from backend.services.job_service import create_job, add_rounds, get_first_round, update_or_create_job, set_candidate_rounds as set_rounds_service
 from backend.services.candidate_service import update_candidate_status, get_candidate_obj, delete_candidate
-from backend.services.email_service import send_email, selection_template, rejection_template, hired_template
+# from backend.services.email_service import send_email, selection_template, rejection_template, hired_template
 from backend.models.job_model import JobPosting
 from backend.models.candidate_model import Candidate
 from backend.models.interview_model import InterviewRound
@@ -124,6 +124,17 @@ def get_candidate_route(candidate_id):
     candidate = get_candidate_obj(candidate_id)
     if not candidate:
         return jsonify({"error": "Candidate not found"}), 404
+    print("something")
+    # Parse interview_questions from JSON string to array
+    interview_questions = []
+    try:
+        if candidate.interview_questions:
+            parsed = json.loads(candidate.interview_questions)
+            if isinstance(parsed, list):
+                interview_questions = parsed
+    except Exception as e:
+        print(f"Error parsing interview_questions: {e}")
+        interview_questions = []
 
     return jsonify({"candidate": {
         "id": candidate.id,
@@ -136,7 +147,8 @@ def get_candidate_route(candidate_id):
         "resume_path": candidate.resume_path,
         "description": candidate.description,
         "fit": candidate.fit,
-        "total_rounds": candidate.total_rounds
+        "total_rounds": candidate.total_rounds,
+        "interview_questions": interview_questions  # ← ADD THIS!
     }}), 200
 
 @hr_bp.route("/candidates/<int:candidate_id>/set_rounds", methods=["POST"])
@@ -202,21 +214,21 @@ def update_candidate(candidate_id):
                 ir = r
                 break
         if ir and ir.meeting_link:
-            body = selection_template(candidate.name or "Candidate", job.title, ir.round_number, ir.meeting_link, ir.scheduled_time, ir.round_type)
-            send_email(candidate.email, f"Selected for Round {ir.round_number} - {job.title}", body, candidate_id=candidate.id, log_type="Selection", round_number=ir.round_number)
-        return jsonify({"message": "candidate selected for next round"}), 200
+            # body = selection_template(candidate.name or "Candidate", job.title, ir.round_number, ir.meeting_link, ir.scheduled_time, ir.round_type)
+            # send_email(candidate.email, f"Selected for Round {ir.round_number} - {job.title}", body, candidate_id=candidate.id, log_type="Selection", round_number=ir.round_number)
+            return jsonify({"message": "candidate selected for next round"}), 200
 
     elif action == "reject":
         delete_candidate(candidate_id)
         # send rejection email
-        body = rejection_template(candidate.name or "Candidate", job.title)
-        send_email(candidate.email, f"Application Status - {job.title}", body, candidate_id=candidate_id, log_type="Rejection")
+        # body = rejection_template(candidate.name or "Candidate", job.title)
+        # send_email(candidate.email, f"Application Status - {job.title}", body, candidate_id=candidate_id, log_type="Rejection")
         return jsonify({"message": "candidate rejected and emailed"}), 200
 
     elif action == "hire":
         candidate = update_candidate_status(candidate_id, "Hired", current_round=None)
-        body = hired_template(candidate.name or "Candidate", job.title)
-        send_email(candidate.email, f"Offer - {job.title}", body, candidate_id=candidate.id, log_type="Hire")
+        # body = hired_template(candidate.name or "Candidate", job.title)
+        # send_email(candidate.email, f"Offer - {job.title}", body, candidate_id=candidate.id, log_type="Hire")
         return jsonify({"message": "candidate marked as hired and emailed"}), 200
 
     return jsonify({"error": "invalid action"}), 400

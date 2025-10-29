@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify
 from automation.resume_parser import extract_text, extract_key_sentences
 from automation.match_scorer import compute_similarity
-from automation.question_generator import generate_question, generate_candidate_description
+from automation.question_generator import generate_candidate_description_from_text, generate_questions_from_text
 import os
 import re
 import json
@@ -17,8 +17,8 @@ def analyze_resume():
         "resume_path": "path/to/resume.pdf",
         "jd_path": "path/to/jd.txt"
     }
-    Returns JSON with fit, confidence, and candidate description.
-    Questions are generated per-round via separate endpoint.
+    Returns JSON with fit, confidence, candidate description, and interview questions.
+    Questions are generated ONCE during initial analysis and persist throughout all rounds.
     """
     data = request.get_json()
     resume_path = data.get("resume_path")
@@ -40,28 +40,33 @@ def analyze_resume():
 
     # Generate description (Flan-T5)
     try:
-        candidate_description = generate_candidate_description(resume_text)
+        candidate_description = generate_candidate_description_from_text(resume_text)
     except Exception as e:
         print("Error during description generation:", e)
         candidate_description = "No sufficient data to generate description."
 
+    # Generate interview questions ONCE - they persist for all rounds
+    try:
+        interview_questions = generate_questions_from_text(resume_text, max_questions=5)
+    except Exception as e:
+        print("Error during question generation:", e)
+        interview_questions = []
+
     return jsonify({
         "fit": fit,
         "confidence": confidence,
-        "description": candidate_description
+        "description": candidate_description,
+        "interview_questions": interview_questions  # Generated once, stored forever
     }), 200
 
 
 @analyze_bp.route("/generate_questions", methods=["POST"])
 def generate_questions_for_round():
     """
-    Expects JSON:
-    {
-        "resume_path": "path/to/resume.pdf",
-        "round_number": 1
-    }
-    Returns JSON with questions for that specific round.
-    This is called once per round, not all at once.
+    DEPRECATED: Questions are now generated once during /analyze
+    This endpoint remains for backward compatibility but returns empty questions.
+    
+    Use the questions from initial analysis stored in candidate.interview_questions instead.
     """
     data = request.get_json()
     resume_path = data.get("resume_path")
@@ -73,14 +78,9 @@ def generate_questions_for_round():
     if not os.path.exists(resume_path):
         return jsonify({"error": "File path does not exist."}), 400
 
-    try:
-        resume_text = extract_text(resume_path)
-        questions = generate_question(resume_text, max_questions=5)
-        
-        return jsonify({
-            "round_number": round_number,
-            "questions": questions
-        }), 200
-    except Exception as e:
-        print("Error generating questions:", e)
-        return jsonify({"error": str(e)}), 500
+    # Return message indicating questions should come from initial analysis
+    return jsonify({
+        "round_number": round_number,
+        "questions": [],
+        "message": "Questions are generated during initial analysis. Use candidate interview questions."
+    }), 200
